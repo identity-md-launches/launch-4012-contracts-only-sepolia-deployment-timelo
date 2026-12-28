@@ -107,11 +107,11 @@ contract TimeLockMerkleDropH22SweepTest is TimeLockMerkleDropH22Base {
         RejectingReceiver receiver = new RejectingReceiver();
         vm.deal(address(drop), 1 ether);
         vm.warp(EXPIRY);
-        vm.recordLogs();
         vm.prank(OWNER);
         vm.expectRevert(TimeLockMerkleDropH22.SweepFailed.selector);
         drop.sweepAfterExpiry(payable(address(receiver)));
-        assertEq(vm.getRecordedLogs().length, 0);
+        // The event is not checked with vm.recordLogs: forge 1.8 also records logs of reverted frames,
+        // which the EVM discards. The revert asserted above is what removes it on chain.
         assertEq(address(drop).balance, 1 ether);
         assertEq(address(receiver).balance, 0);
 
